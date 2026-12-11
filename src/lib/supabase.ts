@@ -2,7 +2,18 @@ import { createClient } from '@supabase/supabase-js';
 
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const env = import.meta.env;
-const url = clean(env.VITE_SUPABASE_URL);
+
+// Keep only the site address. If ".../rest/v1/" or ".../auth/v1" was pasted from the dashboard,
+// the extra path is dropped (supabase-js adds /rest/v1 and /auth/v1 by itself).
+const normalizeUrl = (raw: string): string => {
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return raw;
+  }
+};
+
+const url = normalizeUrl(clean(env.VITE_SUPABASE_URL));
 const anonKey = clean(env.VITE_SUPABASE_ANON_KEY);
 
 /** True only when both values exist and look right (a real https project URL, not "NAME=value" typos). */
